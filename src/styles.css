@@ -252,6 +252,32 @@ body { font-family: var(--font-sans); margin: 0; letter-spacing: 0; -webkit-font
 .dashboard-symbol { width: 76px; height: 76px; border-radius: 22px 22px 10px 10px; display: grid; place-items: center; color: var(--star); background: var(--pine); box-shadow: inset 0 0 0 5px var(--pine), inset 0 0 0 7px color-mix(in oklch, var(--roof) 85%, transparent); margin: 0 auto 28px; }
 .dashboard-empty h2 { font-size: 24px; font-weight: 800; color: var(--sky-deep); }
 .dashboard-empty p { color: var(--muted-foreground); font-size: 14px; line-height: 1.9; margin-top: 17px; }
+.dashboard-lede { color: var(--muted-foreground); font-size: 14px; line-height: 1.9; margin-top: 12px; max-width: 620px; }
+.plans { margin-top: 36px; }
+.plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.plan-card { position: relative; display: flex; flex-direction: column; background: var(--card); background-image: var(--felt-grain); border: 1px solid var(--border); border-radius: 22px; padding: 30px 30px 28px; box-shadow: 0 4px 0 var(--border); transition: box-shadow .25s; }
+.plan-card::before { content: ''; position: absolute; inset: 8px; border: var(--stitch); border-radius: 15px; pointer-events: none; }
+.plan-card.is-subscribed { box-shadow: 0 4px 0 var(--pine); }
+.plan-card > * { position: relative; }
+.plan-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.plan-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px 14px 8px 8px; background: var(--sky); color: var(--star); box-shadow: inset 0 0 0 4px var(--sky), inset 0 0 0 5.5px color-mix(in oklch, var(--star) 60%, transparent); }
+.plan-card:nth-child(2) .plan-icon { background: var(--door); box-shadow: inset 0 0 0 4px var(--door), inset 0 0 0 5.5px color-mix(in oklch, var(--star) 60%, transparent); }
+.plan-icon svg { width: 22px; height: 22px; transform: rotate(-15deg); }
+.plan-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--pine); color: var(--star); font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; outline: 1.5px dashed color-mix(in oklch, var(--star) 70%, transparent); outline-offset: -4px; }
+.plan-card h2 { font-size: 22px; font-weight: 800; color: var(--sky-deep); }
+.plan-english { font-size: 11px; font-weight: 700; color: var(--pine); margin: 4px 0 18px; }
+.plan-form { display: flex; flex-direction: column; gap: 8px; }
+.plan-form label, .plan-target-label { font-size: 12px; font-weight: 700; color: var(--sky-deep); }
+.plan-form input { height: 46px; border-radius: 12px; background: var(--snow); font-size: 16px; }
+.plan-hint { font-size: 12px; color: var(--muted-foreground); }
+.plan-target { font-size: 32px; font-weight: 800; color: var(--pine); margin: 2px 0 18px; }
+.plan-primary { margin-top: 8px; height: 48px; border-radius: 999px; font-weight: 800; background: var(--door); color: var(--star); box-shadow: 0 4px 0 color-mix(in oklch, var(--door) 60%, black); }
+.plan-primary:hover { background: color-mix(in oklch, var(--door) 88%, white); }
+.plan-secondary { margin-top: auto; height: 46px; border-radius: 999px; font-weight: 800; background: transparent; border: 2px solid var(--pine); color: var(--pine); }
+.plan-secondary:hover { background: color-mix(in oklch, var(--pine) 10%, transparent); color: var(--pine); }
+.plan-cancel { align-self: center; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+.plans-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 22px; color: var(--muted-foreground); font-size: 12px; line-height: 1.8; }
+.plans-note svg { flex: none; margin-top: 4px; color: var(--door); }
 .fade-in { animation: arrive .7s ease both; }
 @keyframes arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 1500px) { .hero { min-height: 600px; } }
@@ -281,6 +307,8 @@ body { font-family: var(--font-sans); margin: 0; letter-spacing: 0; -webkit-font
   .dashboard h1 { font-size: 23px; }
   .dashboard-empty { padding: 56px 22px; }
   .dashboard-empty h2 { font-size: 21px; }
+  .plan-grid { grid-template-columns: 1fr; }
+  .plan-card { padding: 26px 22px 24px; }
   .auth-main { padding: 40px 16px; }
   .auth-panel { padding: 32px 24px 26px; }
   .auth-panel h1 { font-size: 25px; }
