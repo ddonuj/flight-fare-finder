@@ -3,7 +3,7 @@ import { ArrowRight, BellRing, Radar, Mail, CircleCheck, Plane } from 'lucide-re
 import { Button } from '@/components/ui/button';
 import { SiteHeader, SiteFooter } from '@/components/SiteHeader';
 import { useAuth } from '@/components/AuthContext';
-import hero from '@/assets/flight-sunrise.png.asset.json';
+import heroVillage from '@/assets/winter-village.svg';
 import { usePageMeta } from '@/hooks/use-page-meta';
 
 const features = [
@@ -16,7 +16,7 @@ export function HomePage() {
   usePageMeta({ title: 'Flight Price Notifier｜機票降價通知', description: '設定航線與目標價，機票降價就通知你。追蹤台北出發的熱門航線，等到你的理想價格。' });
   const { user } = useAuth();
   return <div className="site-page"><SiteHeader /><main>
-    <section className="hero"><img className="hero-image" src={hero.url} alt="日出時分，飛機機翼掠過雲海" /><div className="hero-overlay" />
+    <section className="hero"><img className="hero-image" src={heroVillage} alt="星空下的冬日小鎮，粉紅屋頂的小屋與雪地裡的聖誕樹" /><div className="hero-overlay" />
       <div className="page-width hero-content fade-in"><span className="hero-eyebrow"><BellRing size={13} /> 好價格，值得等待。</span>
         <h1>Flight Price<br /><span>Notifier</span></h1>
         <p className="hero-value">設定航線與目標價，<br />機票降價就通知你</p>
