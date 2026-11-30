@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/routes';
 
 const { getUser } = vi.hoisted(() => ({ getUser: vi.fn() }));
+vi.mock('@/lib/flight-api', () => ({ listSubscriptions: () => Promise.resolve([]), saveSubscription: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: { getUser, onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) } },
 }));
