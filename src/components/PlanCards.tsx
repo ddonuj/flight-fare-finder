@@ -25,6 +25,32 @@ const PLANS: { name: PlanName; city: string; english: string; route: string; hin
   { name: "seoul", city: "首爾", english: "Taipei → Seoul", route: "TPE-SEL", hint: 6300 },
 ];
 
+// Chinese names for the IATA codes in each route. TYO and SEL are city codes (all Tokyo /
+// Seoul airports), and the fare search treats TPE as the city too, so we label cities, not airports.
+const PLACE: Record<string, string> = { TPE: "台北", TYO: "東京", SEL: "首爾" };
+
+function routeParts(route: string) {
+  return route.split("-").map((code) => ({ code, name: PLACE[code] ?? code }));
+}
+
+// Plain text form, e.g. "台北(TPE) ✈ 東京(TYO)".
+function routeLabel(route: string) {
+  return routeParts(route)
+    .map((p) => `${p.name}(${p.code})`)
+    .join(" ✈ ");
+}
+
+function RouteTitle({ route }: { route: string }) {
+  const [from, to] = routeParts(route);
+  return (
+    <>
+      {from!.name}
+      <span className="plan-code">({from!.code})</span> ✈ {to!.name}
+      <span className="plan-code">({to!.code})</span>
+    </>
+  );
+}
+
 const twd = (n: number) => `NT$${n.toLocaleString("en-US")}`;
 
 export function PlanCards({ email }: { email: string }) {
@@ -165,7 +191,7 @@ function PlanCard({
       <AlertDialog open={confirmOpen} onOpenChange={(open) => !deleting && setConfirmOpen(open)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>刪除台北 ✈ {plan.city} 的訂閱？</AlertDialogTitle>
+            <AlertDialogTitle>刪除 {routeLabel(plan.route)} 的訂閱？</AlertDialogTitle>
             <AlertDialogDescription>
               刪除後將不再追蹤這條航線，也不會再收到票價通知。之後仍可重新訂閱。
             </AlertDialogDescription>
@@ -186,7 +212,9 @@ function PlanCard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <h2>台北 ✈ {plan.city}</h2>
+      <h2 aria-label={routeLabel(plan.route)}>
+        <RouteTitle route={plan.route} />
+      </h2>
       <p className="plan-english">{plan.english}</p>
       {subscribed && sub ? (
         <>
