@@ -1,8 +1,19 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { BellRing, Check, Loader2, Plane } from "lucide-react";
+import { BellRing, Check, Loader2, Plane, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  deleteSubscription,
   listSubscriptions,
   saveSubscription,
   type PlanName,
@@ -44,6 +55,13 @@ export function PlanCards({ email }: { email: string }) {
             loading={loading}
             sub={subs[plan.route]}
             onSaved={(s) => setSubs((prev) => ({ ...prev, [s.route]: s }))}
+            onDeleted={(route) =>
+              setSubs((prev) => {
+                const next = { ...prev };
+                delete next[route];
+                return next;
+              })
+            }
           />
         ))}
       </div>
@@ -61,17 +79,22 @@ function PlanCard({
   sub,
   loading,
   onSaved,
+  onDeleted,
 }: {
   plan: (typeof PLANS)[number];
   email: string;
   sub: Subscription | undefined;
   loading: boolean;
   onSaved: (s: Subscription) => void;
+  onDeleted: (route: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const subscribed = Boolean(sub) && !editing;
   const inputId = `target-${plan.name}`;
 
@@ -95,6 +118,25 @@ function PlanCard({
     }
   }
 
+  async function confirmDelete() {
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteSubscription(plan.route);
+      setConfirmOpen(false);
+      setValue("");
+      onDeleted(plan.route);
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error && err.message.includes("登入")
+          ? err.message
+          : "刪除失敗，請稍後再試。",
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <article className={`plan-card${subscribed ? " is-subscribed" : ""}`}>
       <div className="plan-top">
@@ -102,11 +144,48 @@ function PlanCard({
           <Plane />
         </span>
         {subscribed && (
-          <span className="plan-badge">
-            <Check size={13} /> 已訂閱
-          </span>
+          <div className="plan-top-actions">
+            <span className="plan-badge">
+              <Check size={13} /> 已訂閱
+            </span>
+            <button
+              type="button"
+              className="plan-delete"
+              aria-label={`刪除 ${plan.city} 航線訂閱`}
+              onClick={() => {
+                setDeleteError("");
+                setConfirmOpen(true);
+              }}
+            >
+              <X size={16} />
+            </button>
+          </div>
         )}
       </div>
+      <AlertDialog open={confirmOpen} onOpenChange={(open) => !deleting && setConfirmOpen(open)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>刪除台北 ✈ {plan.city} 的訂閱？</AlertDialogTitle>
+            <AlertDialogDescription>
+              刪除後將不再追蹤這條航線，也不會再收到票價通知。之後仍可重新訂閱。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {deleteError && <p className="form-error">{deleteError}</p>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>取消</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              onClick={(e) => {
+                e.preventDefault();
+                void confirmDelete();
+              }}
+            >
+              {deleting ? <Loader2 className="animate-spin" /> : null}
+              確認刪除
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <h2>台北 ✈ {plan.city}</h2>
       <p className="plan-english">{plan.english}</p>
       {subscribed && sub ? (
