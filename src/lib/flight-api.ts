@@ -1,5 +1,8 @@
+import { supabase } from "@/integrations/supabase/client";
+
 // Client for the M1 flight subscription API (AWS API Gateway → Lambda → DynamoDB).
-// The browser holds no AWS credentials; it only calls these two public routes.
+// The browser holds no AWS credentials. Deleting sends the Supabase access token so the
+// Lambda can verify who is signed in and only delete that user's own subscription.
 export const FLIGHT_API_URL = (
   import.meta.env["VITE_FLIGHT_API_URL"] || "https://ib1ngcgig6.execute-api.us-east-1.amazonaws.com"
 ).replace(/\/+$/, "");
@@ -41,4 +44,17 @@ export async function saveSubscription(
     body: JSON.stringify({ email, plan_name, target_price }),
   });
   return (await readJson(res)) as Subscription;
+}
+
+export async function deleteSubscription(route: string): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("請先登入再刪除訂閱。");
+  const res = await fetch(`${FLIGHT_API_URL}/subscriptions?route=${encodeURIComponent(route)}`, {
+    method: "DELETE",
+    headers: { authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) throw new Error("請先登入再刪除訂閱。");
+  if (res.status === 404) return; // already gone; treat as deleted
+  await readJson(res);
 }
