@@ -88,7 +88,9 @@ describe("PlanCards", () => {
   it("deletes a subscription after confirming and reverts the card", async () => {
     fetchMock.mockReturnValueOnce(json({ subscriptions: [tokyoSub] }));
     render(<PlanCards email="me@example.com" />);
-    fireEvent.click(await screen.findByRole("button", { name: "刪除 東京 航線訂閱" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "刪除 台北(TPE) ✈ 東京(TYO) 航線訂閱" }),
+    );
     expect(await screen.findByText("刪除 台北(TPE) ✈ 東京(TYO) 的訂閱？")).toBeInTheDocument();
     fetchMock.mockReturnValueOnce(json({ ok: true, route: "TPE-TYO" }));
     fireEvent.click(screen.getByRole("button", { name: "確認刪除" }));
@@ -104,7 +106,9 @@ describe("PlanCards", () => {
   it("keeps the subscription when the user cancels", async () => {
     fetchMock.mockReturnValueOnce(json({ subscriptions: [tokyoSub] }));
     render(<PlanCards email="me@example.com" />);
-    fireEvent.click(await screen.findByRole("button", { name: "刪除 東京 航線訂閱" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "刪除 台北(TPE) ✈ 東京(TYO) 航線訂閱" }),
+    );
     fireEvent.click(await screen.findByRole("button", { name: "取消" }));
     await waitFor(() =>
       expect(screen.queryByText("刪除 台北(TPE) ✈ 東京(TYO) 的訂閱？")).not.toBeInTheDocument(),
@@ -117,7 +121,9 @@ describe("PlanCards", () => {
     getSession.mockResolvedValue({ data: { session: null } });
     fetchMock.mockReturnValueOnce(json({ subscriptions: [tokyoSub] }));
     render(<PlanCards email="me@example.com" />);
-    fireEvent.click(await screen.findByRole("button", { name: "刪除 東京 航線訂閱" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "刪除 台北(TPE) ✈ 東京(TYO) 航線訂閱" }),
+    );
     fireEvent.click(await screen.findByRole("button", { name: "確認刪除" }));
     expect(await screen.findByText("請先登入再刪除訂閱。")).toBeInTheDocument();
     expect(screen.getByText("NT$9,000")).toBeInTheDocument();
@@ -127,10 +133,104 @@ describe("PlanCards", () => {
   it("shows an error and keeps the subscription when the server rejects the delete", async () => {
     fetchMock.mockReturnValueOnce(json({ subscriptions: [tokyoSub] }));
     render(<PlanCards email="me@example.com" />);
-    fireEvent.click(await screen.findByRole("button", { name: "刪除 東京 航線訂閱" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "刪除 台北(TPE) ✈ 東京(TYO) 航線訂閱" }),
+    );
     fetchMock.mockReturnValueOnce(json({ error: "boom" }, 500));
     fireEvent.click(await screen.findByRole("button", { name: "確認刪除" }));
     expect(await screen.findByText("刪除失敗，請稍後再試。")).toBeInTheDocument();
     expect(screen.getByText("NT$9,000")).toBeInTheDocument();
+  });
+
+  it("shows custom routes from the user's subscriptions as their own cards", async () => {
+    fetchMock.mockReturnValueOnce(
+      json({
+        subscriptions: [
+          {
+            route: "KHH-BKK",
+            plan_name: null,
+            origin: "KHH",
+            destination: "BKK",
+            target_price: 5000,
+            currency: "TWD",
+          },
+        ],
+      }),
+    );
+    render(<PlanCards email="me@example.com" />);
+    expect(
+      await screen.findByRole("heading", { name: "高雄(KHH) ✈ 曼谷(BKK)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Kaohsiung → Bangkok")).toBeInTheDocument();
+    expect(screen.getByText("NT$5,000")).toBeInTheDocument();
+  });
+
+  it("adds a custom route picked country first, then city", async () => {
+    fetchMock.mockReturnValueOnce(json({ subscriptions: [] }));
+    render(<PlanCards email="me@example.com" />);
+    const city = await screen.findByLabelText("目的地城市");
+    await waitFor(() => expect(screen.getByLabelText("目的地國家")).not.toBeDisabled());
+    // Origin defaults to Taipei; destination city is locked until a country is picked.
+    expect(screen.getByLabelText("出發地城市")).toHaveValue("TPE");
+    expect(city).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("目的地國家"), { target: { value: "JP" } });
+    expect(city).not.toBeDisabled();
+    expect(screen.getByRole("option", { name: "福岡 (FUK)" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "曼谷 (BKK)" })).not.toBeInTheDocument();
+    fireEvent.change(city, { target: { value: "FUK" } });
+    fireEvent.change(screen.getByLabelText("目標價（新台幣）", { selector: "#target-custom" }), {
+      target: { value: "5500" },
+    });
+    fetchMock.mockReturnValueOnce(
+      json({ ok: true, route: "TPE-FUK", plan_name: null, target_price: 5500, currency: "TWD" }),
+    );
+    fireEvent.submit(screen.getByRole("form", { name: "新增自訂航線" }));
+    expect(
+      await screen.findByRole("heading", { name: "台北(TPE) ✈ 福岡(FUK)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("NT$5,500")).toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls[1]!;
+    expect(url).toMatch(/\/subscribe$/);
+    expect(init.headers.authorization).toBe("Bearer tok-123");
+    expect(JSON.parse(init.body)).toEqual({
+      email: "me@example.com",
+      origin: "TPE",
+      destination: "FUK",
+      target_price: 5500,
+    });
+  });
+
+  it("rejects the same city as origin and destination without calling the API", async () => {
+    fetchMock.mockReturnValueOnce(json({ subscriptions: [] }));
+    render(<PlanCards email="me@example.com" />);
+    await waitFor(() => expect(screen.getByLabelText("目的地國家")).not.toBeDisabled());
+    fireEvent.change(screen.getByLabelText("目的地國家"), { target: { value: "TW" } });
+    fireEvent.change(screen.getByLabelText("目的地城市"), { target: { value: "TPE" } });
+    fireEvent.change(screen.getByLabelText("目標價（新台幣）", { selector: "#target-custom" }), {
+      target: { value: "3000" },
+    });
+    fireEvent.submit(screen.getByRole("form", { name: "新增自訂航線" }));
+    expect(await screen.findByText("出發地和目的地不能是同一個城市。")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the add form once the user follows the maximum number of routes", async () => {
+    const routes = ["TPE-TYO", "TPE-SEL", "TPE-BKK", "TPE-SIN", "TPE-HKG"];
+    fetchMock.mockReturnValueOnce(
+      json({
+        subscriptions: routes.map((route) => ({
+          route,
+          origin: route.slice(0, 3),
+          destination: route.slice(4),
+          target_price: 5000,
+          currency: "TWD",
+        })),
+      }),
+    );
+    render(<PlanCards email="me@example.com" />);
+    expect(
+      await screen.findByText("最多可追蹤 5 條航線，刪除一條後即可再新增。"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "新增自訂航線" })).not.toBeInTheDocument();
   });
 });

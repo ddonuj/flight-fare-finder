@@ -1,0 +1,329 @@
+[
+  {
+    "code": "TW",
+    "name": "台灣",
+    "english": "Taiwan",
+    "cities": [
+      {
+        "code": "TPE",
+        "name": "台北",
+        "english": "Taipei"
+      },
+      {
+        "code": "KHH",
+        "name": "高雄",
+        "english": "Kaohsiung"
+      },
+      {
+        "code": "RMQ",
+        "name": "台中",
+        "english": "Taichung"
+      }
+    ]
+  },
+  {
+    "code": "JP",
+    "name": "日本",
+    "english": "Japan",
+    "cities": [
+      {
+        "code": "TYO",
+        "name": "東京",
+        "english": "Tokyo"
+      },
+      {
+        "code": "OSA",
+        "name": "大阪",
+        "english": "Osaka"
+      },
+      {
+        "code": "NGO",
+        "name": "名古屋",
+        "english": "Nagoya"
+      },
+      {
+        "code": "FUK",
+        "name": "福岡",
+        "english": "Fukuoka"
+      },
+      {
+        "code": "SPK",
+        "name": "札幌",
+        "english": "Sapporo"
+      },
+      {
+        "code": "OKA",
+        "name": "沖繩",
+        "english": "Okinawa"
+      },
+      {
+        "code": "SDJ",
+        "name": "仙台",
+        "english": "Sendai"
+      },
+      {
+        "code": "HIJ",
+        "name": "廣島",
+        "english": "Hiroshima"
+      }
+    ]
+  },
+  {
+    "code": "KR",
+    "name": "韓國",
+    "english": "South Korea",
+    "cities": [
+      {
+        "code": "SEL",
+        "name": "首爾",
+        "english": "Seoul"
+      },
+      {
+        "code": "PUS",
+        "name": "釜山",
+        "english": "Busan"
+      },
+      {
+        "code": "CJU",
+        "name": "濟州",
+        "english": "Jeju"
+      }
+    ]
+  },
+  {
+    "code": "HK",
+    "name": "香港",
+    "english": "Hong Kong",
+    "cities": [
+      {
+        "code": "HKG",
+        "name": "香港",
+        "english": "Hong Kong"
+      }
+    ]
+  },
+  {
+    "code": "MO",
+    "name": "澳門",
+    "english": "Macau",
+    "cities": [
+      {
+        "code": "MFM",
+        "name": "澳門",
+        "english": "Macau"
+      }
+    ]
+  },
+  {
+    "code": "CN",
+    "name": "中國",
+    "english": "China",
+    "cities": [
+      {
+        "code": "SHA",
+        "name": "上海",
+        "english": "Shanghai"
+      },
+      {
+        "code": "BJS",
+        "name": "北京",
+        "english": "Beijing"
+      },
+      {
+        "code": "CAN",
+        "name": "廣州",
+        "english": "Guangzhou"
+      },
+      {
+        "code": "SZX",
+        "name": "深圳",
+        "english": "Shenzhen"
+      }
+    ]
+  },
+  {
+    "code": "TH",
+    "name": "泰國",
+    "english": "Thailand",
+    "cities": [
+      {
+        "code": "BKK",
+        "name": "曼谷",
+        "english": "Bangkok"
+      },
+      {
+        "code": "CNX",
+        "name": "清邁",
+        "english": "Chiang Mai"
+      },
+      {
+        "code": "HKT",
+        "name": "普吉島",
+        "english": "Phuket"
+      }
+    ]
+  },
+  {
+    "code": "VN",
+    "name": "越南",
+    "english": "Vietnam",
+    "cities": [
+      {
+        "code": "SGN",
+        "name": "胡志明市",
+        "english": "Ho Chi Minh City"
+      },
+      {
+        "code": "HAN",
+        "name": "河內",
+        "english": "Hanoi"
+      },
+      {
+        "code": "DAD",
+        "name": "峴港",
+        "english": "Da Nang"
+      }
+    ]
+  },
+  {
+    "code": "SG",
+    "name": "新加坡",
+    "english": "Singapore",
+    "cities": [
+      {
+        "code": "SIN",
+        "name": "新加坡",
+        "english": "Singapore"
+      }
+    ]
+  },
+  {
+    "code": "MY",
+    "name": "馬來西亞",
+    "english": "Malaysia",
+    "cities": [
+      {
+        "code": "KUL",
+        "name": "吉隆坡",
+        "english": "Kuala Lumpur"
+      },
+      {
+        "code": "PEN",
+        "name": "檳城",
+        "english": "Penang"
+      },
+      {
+        "code": "BKI",
+        "name": "亞庇",
+        "english": "Kota Kinabalu"
+      }
+    ]
+  },
+  {
+    "code": "PH",
+    "name": "菲律賓",
+    "english": "Philippines",
+    "cities": [
+      {
+        "code": "MNL",
+        "name": "馬尼拉",
+        "english": "Manila"
+      },
+      {
+        "code": "CEB",
+        "name": "宿霧",
+        "english": "Cebu"
+      }
+    ]
+  },
+  {
+    "code": "ID",
+    "name": "印尼",
+    "english": "Indonesia",
+    "cities": [
+      {
+        "code": "DPS",
+        "name": "峇里島",
+        "english": "Bali"
+      },
+      {
+        "code": "JKT",
+        "name": "雅加達",
+        "english": "Jakarta"
+      }
+    ]
+  },
+  {
+    "code": "US",
+    "name": "美國",
+    "english": "United States",
+    "cities": [
+      {
+        "code": "LAX",
+        "name": "洛杉磯",
+        "english": "Los Angeles"
+      },
+      {
+        "code": "SFO",
+        "name": "舊金山",
+        "english": "San Francisco"
+      },
+      {
+        "code": "SEA",
+        "name": "西雅圖",
+        "english": "Seattle"
+      },
+      {
+        "code": "NYC",
+        "name": "紐約",
+        "english": "New York"
+      }
+    ]
+  },
+  {
+    "code": "AU",
+    "name": "澳洲",
+    "english": "Australia",
+    "cities": [
+      {
+        "code": "SYD",
+        "name": "雪梨",
+        "english": "Sydney"
+      },
+      {
+        "code": "MEL",
+        "name": "墨爾本",
+        "english": "Melbourne"
+      },
+      {
+        "code": "BNE",
+        "name": "布里斯本",
+        "english": "Brisbane"
+      }
+    ]
+  },
+  {
+    "code": "GB",
+    "name": "英國",
+    "english": "United Kingdom",
+    "cities": [
+      {
+        "code": "LON",
+        "name": "倫敦",
+        "english": "London"
+      }
+    ]
+  },
+  {
+    "code": "FR",
+    "name": "法國",
+    "english": "France",
+    "cities": [
+      {
+        "code": "PAR",
+        "name": "巴黎",
+        "english": "Paris"
+      }
+    ]
+  }
+]
