@@ -11,7 +11,7 @@ export type PlanName = "tokyo" | "seoul";
 
 export type Subscription = {
   route: string;
-  plan_name: PlanName;
+  plan_name?: PlanName | null;
   origin: string;
   destination: string;
   target_price: number;
@@ -33,17 +33,32 @@ export async function listSubscriptions(email: string): Promise<Subscription[]> 
   return data.subscriptions ?? [];
 }
 
+// A preset plan ("tokyo" / "seoul") or a custom route picked from the city list.
+export type RouteChoice = { plan_name: PlanName } | { origin: string; destination: string };
+
+async function authHeader(): Promise<Record<string, string>> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
 export async function saveSubscription(
   email: string,
-  plan_name: PlanName,
+  choice: RouteChoice,
   target_price: number,
 ): Promise<Subscription> {
   const res = await fetch(`${FLIGHT_API_URL}/subscribe`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email, plan_name, target_price }),
+    headers: { "content-type": "application/json", ...(await authHeader()) },
+    body: JSON.stringify({ email, ...choice, target_price }),
   });
-  return (await readJson(res)) as Subscription;
+  if (res.status === 401) throw new Error("請先登入再設定通知。");
+  const data = (await readJson(res)) as Subscription;
+  if (!data.origin || !data.destination) {
+    const [origin = "", destination = ""] = data.route.split("-");
+    return { ...data, origin, destination };
+  }
+  return data;
 }
 
 export async function deleteSubscription(route: string): Promise<void> {

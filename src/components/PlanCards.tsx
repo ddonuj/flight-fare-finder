@@ -19,29 +19,17 @@ import {
   type PlanName,
   type Subscription,
 } from "@/lib/flight-api";
+import { MAX_ROUTES, routeEnglish, routeLabel, routeNames } from "@/lib/places";
+import { AddRouteCard } from "@/components/AddRouteCard";
 
-const PLANS: { name: PlanName; city: string; english: string; route: string; hint: number }[] = [
-  { name: "tokyo", city: "東京", english: "Taipei → Tokyo", route: "TPE-TYO", hint: 6600 },
-  { name: "seoul", city: "首爾", english: "Taipei → Seoul", route: "TPE-SEL", hint: 6300 },
+// Preset routes always shown as suggestions; custom routes come from the user's subscriptions.
+const PRESETS: { plan: PlanName; route: string; hint: number }[] = [
+  { plan: "tokyo", route: "TPE-TYO", hint: 6600 },
+  { plan: "seoul", route: "TPE-SEL", hint: 6300 },
 ];
 
-// Chinese names for the IATA codes in each route. TYO and SEL are city codes (all Tokyo /
-// Seoul airports), and the fare search treats TPE as the city too, so we label cities, not airports.
-const PLACE: Record<string, string> = { TPE: "台北", TYO: "東京", SEL: "首爾" };
-
-function routeParts(route: string) {
-  return route.split("-").map((code) => ({ code, name: PLACE[code] ?? code }));
-}
-
-// Plain text form, e.g. "台北(TPE) ✈ 東京(TYO)".
-function routeLabel(route: string) {
-  return routeParts(route)
-    .map((p) => `${p.name}(${p.code})`)
-    .join(" ✈ ");
-}
-
 function RouteTitle({ route }: { route: string }) {
-  const [from, to] = routeParts(route);
+  const [from, to] = routeNames(route);
   return (
     <>
       {from!.name}
@@ -69,18 +57,31 @@ export function PlanCards({ email }: { email: string }) {
     };
   }, [email]);
 
+  const onSaved = (s: Subscription) => setSubs((prev) => ({ ...prev, [s.route]: s }));
+  const presetRoutes = new Set(PRESETS.map((p) => p.route));
+  const custom = Object.values(subs)
+    .filter((s) => !presetRoutes.has(s.route))
+    .sort((x, y) => (x.created_at ?? "").localeCompare(y.created_at ?? ""))
+    .map((s) => ({ route: s.route, plan: undefined, hint: undefined }));
+  const cards: { route: string; plan: PlanName | undefined; hint: number | undefined }[] = [
+    ...PRESETS,
+    ...custom,
+  ];
+
   return (
     <section className="plans fade-in" aria-busy={loading}>
       {loadError && <p className="form-error">{loadError}</p>}
       <div className="plan-grid">
-        {PLANS.map((plan) => (
+        {cards.map((card) => (
           <PlanCard
-            key={plan.name}
-            plan={plan}
+            key={card.route}
+            route={card.route}
+            plan={card.plan}
+            hint={card.hint}
             email={email}
             loading={loading}
-            sub={subs[plan.route]}
-            onSaved={(s) => setSubs((prev) => ({ ...prev, [s.route]: s }))}
+            sub={subs[card.route]}
+            onSaved={onSaved}
             onDeleted={(route) =>
               setSubs((prev) => {
                 const next = { ...prev };
@@ -90,6 +91,13 @@ export function PlanCards({ email }: { email: string }) {
             }
           />
         ))}
+        <AddRouteCard
+          email={email}
+          loading={loading}
+          subscribedRoutes={Object.keys(subs)}
+          full={Object.keys(subs).length >= MAX_ROUTES}
+          onSaved={onSaved}
+        />
       </div>
       <p className="plans-note">
         <BellRing size={13} /> 每 30 分鐘查一次下個月的最低票價，達標就寄 email 給你（同一航線 24
@@ -100,14 +108,18 @@ export function PlanCards({ email }: { email: string }) {
 }
 
 function PlanCard({
+  route,
   plan,
+  hint,
   email,
   sub,
   loading,
   onSaved,
   onDeleted,
 }: {
-  plan: (typeof PLANS)[number];
+  route: string;
+  plan: PlanName | undefined;
+  hint: number | undefined;
   email: string;
   sub: Subscription | undefined;
   loading: boolean;
@@ -122,7 +134,8 @@ function PlanCard({
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const subscribed = Boolean(sub) && !editing;
-  const inputId = `target-${plan.name}`;
+  const inputId = `target-${plan ?? route}`;
+  const label = routeLabel(route);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -134,11 +147,21 @@ function PlanCard({
     setSaving(true);
     setError("");
     try {
-      const saved = await saveSubscription(email, plan.name, price);
+      const saved = await saveSubscription(
+        email,
+        plan
+          ? { plan_name: plan }
+          : { origin: route.split("-")[0]!, destination: route.split("-")[1]! },
+        price,
+      );
       onSaved(saved);
       setEditing(false);
-    } catch {
-      setError("儲存失敗，請稍後再試。");
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message.includes("登入")
+          ? err.message
+          : "儲存失敗，請稍後再試。",
+      );
     } finally {
       setSaving(false);
     }
@@ -148,10 +171,10 @@ function PlanCard({
     setDeleting(true);
     setDeleteError("");
     try {
-      await deleteSubscription(plan.route);
+      await deleteSubscription(route);
       setConfirmOpen(false);
       setValue("");
-      onDeleted(plan.route);
+      onDeleted(route);
     } catch (err) {
       setDeleteError(
         err instanceof Error && err.message.includes("登入")
@@ -177,7 +200,7 @@ function PlanCard({
             <button
               type="button"
               className="plan-delete"
-              aria-label={`刪除 ${plan.city} 航線訂閱`}
+              aria-label={`刪除 ${label} 航線訂閱`}
               onClick={() => {
                 setDeleteError("");
                 setConfirmOpen(true);
@@ -191,7 +214,7 @@ function PlanCard({
       <AlertDialog open={confirmOpen} onOpenChange={(open) => !deleting && setConfirmOpen(open)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>刪除 {routeLabel(plan.route)} 的訂閱？</AlertDialogTitle>
+            <AlertDialogTitle>刪除 {label} 的訂閱？</AlertDialogTitle>
             <AlertDialogDescription>
               刪除後將不再追蹤這條航線，也不會再收到票價通知。之後仍可重新訂閱。
             </AlertDialogDescription>
@@ -212,10 +235,10 @@ function PlanCard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <h2 aria-label={routeLabel(plan.route)}>
-        <RouteTitle route={plan.route} />
+      <h2 aria-label={label}>
+        <RouteTitle route={route} />
       </h2>
-      <p className="plan-english">{plan.english}</p>
+      <p className="plan-english">{routeEnglish(route)}</p>
       {subscribed && sub ? (
         <>
           <p className="plan-target-label">你的目標價</p>
@@ -240,13 +263,13 @@ function PlanCard({
             inputMode="numeric"
             min={1}
             step={100}
-            placeholder={`例如 ${plan.hint}`}
+            placeholder={hint ? `例如 ${hint}` : "例如 8000"}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             disabled={loading || saving}
             required
           />
-          <p className="plan-hint">近期最低約 {twd(plan.hint)}</p>
+          {hint ? <p className="plan-hint">近期最低約 {twd(hint)}</p> : null}
           {error && <p className="form-error">{error}</p>}
           <Button type="submit" className="plan-primary" disabled={loading || saving}>
             {saving ? <Loader2 className="animate-spin" /> : null}
