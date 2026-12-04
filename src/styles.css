@@ -269,6 +269,7 @@ body { font-family: var(--font-sans); margin: 0; letter-spacing: 0; -webkit-font
 .plan-delete:focus-visible { outline: 2px solid var(--door); outline-offset: 2px; }
 .plan-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--pine); color: var(--star); font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; outline: 1.5px dashed color-mix(in oklch, var(--star) 70%, transparent); outline-offset: -4px; }
 .plan-card h2 { font-size: 22px; font-weight: 800; color: var(--sky-deep); }
+.plan-code { font-size: 0.7em; font-weight: 700; margin-left: 2px; opacity: 0.75; }
 .plan-english { font-size: 11px; font-weight: 700; color: var(--pine); margin: 4px 0 18px; }
 .plan-form { display: flex; flex-direction: column; gap: 8px; }
 .plan-form label, .plan-target-label { font-size: 12px; font-weight: 700; color: var(--sky-deep); }

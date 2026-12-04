@@ -49,6 +49,8 @@ describe("PlanCards", () => {
     expect(screen.getByText("NT$9,000")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "更新目標價" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "開始追蹤" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "台北(TPE) ✈ 東京(TYO)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "台北(TPE) ✈ 首爾(SEL)" })).toBeInTheDocument();
     expect(fetchMock.mock.calls[0]![0]).toContain("/subscriptions?email=me%40example.com");
   });
 
@@ -87,7 +89,7 @@ describe("PlanCards", () => {
     fetchMock.mockReturnValueOnce(json({ subscriptions: [tokyoSub] }));
     render(<PlanCards email="me@example.com" />);
     fireEvent.click(await screen.findByRole("button", { name: "刪除 東京 航線訂閱" }));
-    expect(await screen.findByText("刪除台北 ✈ 東京 的訂閱？")).toBeInTheDocument();
+    expect(await screen.findByText("刪除 台北(TPE) ✈ 東京(TYO) 的訂閱？")).toBeInTheDocument();
     fetchMock.mockReturnValueOnce(json({ ok: true, route: "TPE-TYO" }));
     fireEvent.click(screen.getByRole("button", { name: "確認刪除" }));
     await waitFor(() => expect(screen.queryByText("已訂閱")).not.toBeInTheDocument());
@@ -105,7 +107,7 @@ describe("PlanCards", () => {
     fireEvent.click(await screen.findByRole("button", { name: "刪除 東京 航線訂閱" }));
     fireEvent.click(await screen.findByRole("button", { name: "取消" }));
     await waitFor(() =>
-      expect(screen.queryByText("刪除台北 ✈ 東京 的訂閱？")).not.toBeInTheDocument(),
+      expect(screen.queryByText("刪除 台北(TPE) ✈ 東京(TYO) 的訂閱？")).not.toBeInTheDocument(),
     );
     expect(screen.getByText("NT$9,000")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
